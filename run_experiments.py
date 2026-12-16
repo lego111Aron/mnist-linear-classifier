@@ -137,52 +137,19 @@ def _save_results(rows: list[dict[str, float | int | str]]) -> None:
     LOGGER.info("Saved per-iteration metrics to %s", RESULTS_PATH)
 
 
-def _smoke_data(X: FloatArray, y: FloatArray) -> tuple[FloatArray, FloatArray]:
-    rng = np.random.default_rng(0)
-    indices = rng.permutation(y.size)[:500]
-    # Keep 49 pixels and the final bias column to obtain d=50.
-    return X[indices][:, np.r_[0:49, X.shape[1] - 1]], y[indices]
-
-
-def run(mode: str) -> None:
+def run() -> None:
     check_derivatives()
     X, y = load_mnist_01()
     LOGGER.info("Loaded 0/1 MNIST: N=%d, d=%d", X.shape[0], X.shape[1])
     rows: list[dict[str, float | int | str]] = []
-
-    if mode in ("smoke", "all"):
-        X_smoke, y_smoke = _smoke_data(X, y)
-        for name, model in _optimizers(100):
-            rows.extend(_run_one(name, model, X_smoke, y_smoke, *X_smoke.shape))
-
-    if mode in ("full", "all"):
-        for name, model in _optimizers(100):
-            rows.extend(_run_one(name, model, X, y, *X.shape))
-
-    if mode in ("scaling", "all"):
-        rng = np.random.default_rng(1)
-        sample_sizes = (500, 2000, min(5000, y.size))
-        feature_sizes = (50, 100, min(200, X.shape[1]))
-        for n_samples, n_features in zip(sample_sizes, feature_sizes, strict=True):
-            indices = rng.permutation(y.size)[:n_samples]
-            X_case = X[indices][:, np.r_[0 : n_features - 1, X.shape[1] - 1]]
-            y_case = y[indices]
-            for name, model in _optimizers(50):
-                rows.extend(_run_one(name, model, X_case, y_case, *X_case.shape))
+    for name, model in _optimizers(100):
+        rows.extend(_run_one(name, model, X, y, *X.shape))
     _save_results(rows)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--mode",
-        choices=("smoke", "full", "scaling", "all"),
-        default="smoke",
-        help="MNIST experiment to run; 'all' runs every experiment.",
-    )
-    args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    run(args.mode)
+    run()
 
 
 if __name__ == "__main__":
