@@ -59,15 +59,3 @@ train/test split and records accuracy, objective, iterations, runtime, weight
 norm, and Hessian condition number. Results and plots are saved to
 `results/regularization_scaling.csv` and
 `results/regularization_scaling.png`.
-
-## Tests
-
-Run the unit tests with:
-
-```bash
-python -m unittest
-```
-
-The optimizer classes (`GradientDescent`, `MiniBatchSGD`, and `NewtonMethod`)
-and the objective, gradient, and Hessian functions are available in
-`logistic_regression.py`.
